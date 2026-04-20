@@ -7,16 +7,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0a0a;
-    --surface: #111111;
-    --surface2: #181818;
-    --gold: #c9a96e;
-    --gold-light: #e8d5b0;
-    --gold-dim: #7a6340;
-    --text: #f0ebe3;
-    --text-muted: #8a8178;
-    --border: #2a2520;
-    --accent: #c9a96e;
+    --bg: #1a1714;
+    --surface: #231f1b;
+    --surface2: #2d2620;
+    --gold: #c4a882;
+    --gold-light: #d4b896;
+    --gold-dim: #8a7560;
+    --text: #f2ede8;
+    --text-muted: #9a8f84;
+    --border: #3d3228;
+    --accent: #c4a882;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -36,8 +36,8 @@
     position: fixed;
     inset: 0;
     background: 
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201,169,110,0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(201,169,110,0.04) 0%, transparent 50%);
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(196,168,130,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(196,168,130,0.06) 0%, transparent 50%);
     pointer-events: none;
     z-index: 0;
   }
@@ -911,7 +911,7 @@ function updateProgress(q) {
 function showResult() {
   const email = document.getElementById('email-input').value;
   if (!email || !email.includes('@')) {
-    document.getElementById('email-input').style.borderColor = '#c9a96e';
+    document.getElementById('email-input').style.borderColor = '#c4a882';
     document.getElementById('email-input').focus();
     return;
   }
@@ -921,6 +921,25 @@ function showResult() {
   Object.values(answers).forEach(a => counts[a]++);
   const winner = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
   const r = results[winner];
+
+  // Send to MailerLite
+  const MAILERLITE_API_KEY = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI0IiwianRpIjoiMGZiN2Q0ZGNlZmMwNzk4MWZlMDgxYjFkM2Y2NGNhNGJhNjU5NDI1MGVhMThhMzM0ZDIzNWMxNDY1OGI4NGUxMzI1NDExZDUxZjk1Mjc4MzQiLCJpYXQiOjE3NzY3MDcyMDYuNzkyNTg0LCJuYmYiOjE3NzY3MDcyMDYuNzkyNTg4LCJleHAiOjQ5MzIzODA4MDYuNzg0NjMxLCJzdWIiOiIyMjk5ODA3Iiwic2NvcGVzIjpbXX0.pJ8PFSdtwykeBq30md74sr4eW7z62KGrU87CxJZpSdSA-bE1x0CRp_nKleSG3hFWgmd7Au2O7cRKu4-RYBhwRU0C0fZgmxrV489WYhW0e-waldMAA8DmuhiEl7mfeHK7phyf8AoC9xi9KZW97Sff8frt-4aHtL30IbyKDNvAmNP7SbhhzhizeHBdwdT-sHfhccJRlFeJ5oFS09R3ZWHK0UtFmXrLUhel1lkbK0m3Fwo0UdYZAXQNCiaxy_qMoV-VAduwuiVF9eUlZhqwaOkltfLdNjEOMKAH3eNxn1412vKbu6HV1yHzUWmLMrWIMLldkoOK4v2PUCO2vez6NTEjrDnx4MnSa_WrON5O81Ey0o-YzyS7lhXP_3VN8tVhz8nzoXgwc65BiRzSVItm-QK_Ih1msmVszIwkxg34d9tTbLc2qYdT-7jDQkg0AKV9xT0wOZ_TPE7rGYYrWd87PgVGBVq9DYu0n2Z9kc22UQnegZXXZbr1dZ1HqkJfkFtiTmGH3qH1BqbSEufamgM_7X5QfFqbwczqJxxpvIDFSfO6JRn67CAPMH21fg-g8hU2kVe59DTH4Ejywk6bUi4aHCa_EKATVDh3TLFwsvszzofD0nnx-tV-FH0P-EtP8TC-hxl6xZrc91XltpnBfzzQ7lnKhs-OeoLrAxMv4jKT5H1FvNc';
+  const GROUP_ID = '185282329720128673';
+
+  fetch('https://connect.mailerlite.com/api/subscribers', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + MAILERLITE_API_KEY
+    },
+    body: JSON.stringify({
+      email: email,
+      groups: [GROUP_ID],
+      fields: {
+        loop_type: r.name
+      }
+    })
+  }).catch(err => console.log('MailerLite error:', err));
 
   // Populate result
   document.getElementById('result-based').textContent = 'Based on your answers, you are primarily in:';
