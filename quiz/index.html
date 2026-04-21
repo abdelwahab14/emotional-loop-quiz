@@ -3,909 +3,980 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Which Emotional Loop Are You Stuck In? | The Emotional Loops</title>
+<title>Emotional Loop Assessment | The Emotional Loops™</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #1a1714;
-    --surface: #231f1b;
-    --surface2: #2d2620;
-    --gold: #c4a882;
-    --gold-light: #d4b896;
-    --gold-dim: #8a7560;
-    --text: #f2ede8;
-    --text-muted: #9a8f84;
-    --border: #3d3228;
-    --accent: #c4a882;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 300;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* Background texture */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: 
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(196,168,130,0.10) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(196,168,130,0.06) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .container {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 24px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* INTRO SCREEN */
-  #intro {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 60px 0;
-  }
-
-  .brand {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--gold-dim);
-    margin-bottom: 48px;
-  }
-
-  .intro-eyebrow {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 18px;
-    color: var(--gold);
-    margin-bottom: 20px;
-    opacity: 0.9;
-  }
-
-  .intro-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(42px, 7vw, 68px);
-    font-weight: 300;
-    line-height: 1.05;
-    color: var(--text);
-    margin-bottom: 32px;
-  }
-
-  .intro-title em {
-    font-style: italic;
-    color: var(--gold-light);
-  }
-
-  .intro-desc {
-    font-size: 16px;
-    line-height: 1.75;
-    color: var(--text-muted);
-    max-width: 520px;
-    margin-bottom: 48px;
-  }
-
-  .intro-desc strong {
-    color: var(--text);
-    font-weight: 400;
-  }
-
-  .mechanism {
-    border-left: 1px solid var(--gold-dim);
-    padding: 20px 24px;
-    margin-bottom: 48px;
-    background: rgba(201,169,110,0.04);
-  }
-
-  .mechanism p {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 19px;
-    font-style: italic;
-    line-height: 1.6;
-    color: var(--gold-light);
-  }
-
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--gold);
-    color: #0a0a0a;
-    border: none;
-    padding: 16px 36px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-
-  .btn-primary:hover {
-    background: var(--gold-light);
-    transform: translateY(-1px);
-  }
-
-  .btn-primary svg {
-    transition: transform 0.3s ease;
-  }
-
-  .btn-primary:hover svg {
-    transform: translateX(4px);
-  }
-
-  .intro-meta {
-    margin-top: 24px;
-    font-size: 12px;
-    color: var(--text-muted);
-    letter-spacing: 0.05em;
-  }
-
-  /* QUIZ SCREEN */
-  #quiz {
-    display: none;
-    min-height: 100vh;
-    padding: 60px 0;
-  }
-
-  .progress-bar-wrap {
-    margin-bottom: 56px;
-  }
-
-  .progress-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 10px;
-  }
-
-  .progress-track {
-    height: 1px;
-    background: var(--border);
-    position: relative;
-  }
-
-  .progress-fill {
-    height: 1px;
-    background: var(--gold);
-    transition: width 0.5s ease;
-    width: 0%;
-  }
-
-  .question-block {
-    display: none;
-    animation: fadeUp 0.5s ease forwards;
-  }
-
-  .question-block.active {
-    display: block;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .q-number {
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--gold-dim);
-    margin-bottom: 16px;
-  }
-
-  .q-text {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(26px, 4vw, 36px);
-    font-weight: 300;
-    line-height: 1.25;
-    color: var(--text);
-    margin-bottom: 12px;
-  }
-
-  .q-sub {
-    font-size: 14px;
-    color: var(--text-muted);
-    font-style: italic;
-    margin-bottom: 40px;
-  }
-
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .option {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 20px 24px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    cursor: pointer;
-    transition: all 0.25s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .option::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(201,169,110,0.05);
-    opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-
-  .option:hover::before { opacity: 1; }
-
-  .option:hover {
-    border-color: var(--gold-dim);
-  }
-
-  .option.selected {
-    border-color: var(--gold);
-    background: rgba(201,169,110,0.08);
-  }
-
-  .option.selected::before { opacity: 1; }
-
-  .option-letter {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    color: var(--gold-dim);
-    min-width: 20px;
-    padding-top: 2px;
-    transition: color 0.25s ease;
-  }
-
-  .option.selected .option-letter {
-    color: var(--gold);
-  }
-
-  .option-text {
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--text-muted);
-    transition: color 0.25s ease;
-  }
-
-  .option:hover .option-text,
-  .option.selected .option-text {
-    color: var(--text);
-  }
-
-  /* EMAIL SCREEN */
-  #email-screen {
-    display: none;
-    min-height: 100vh;
-    padding: 60px 0;
-    animation: fadeUp 0.5s ease forwards;
-  }
-
-  .email-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(32px, 5vw, 48px);
-    font-weight: 300;
-    line-height: 1.2;
-    margin-bottom: 16px;
-  }
-
-  .email-sub {
-    font-size: 15px;
-    color: var(--text-muted);
-    margin-bottom: 40px;
-    line-height: 1.7;
-  }
-
-  .email-input-wrap {
-    display: flex;
-    gap: 0;
-    max-width: 480px;
-    margin-bottom: 16px;
-  }
-
-  .email-input {
-    flex: 1;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-right: none;
-    color: var(--text);
-    padding: 16px 20px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 15px;
-    outline: none;
-    transition: border-color 0.25s ease;
-  }
-
-  .email-input:focus {
-    border-color: var(--gold-dim);
-  }
-
-  .email-input::placeholder {
-    color: var(--text-muted);
-  }
-
-  .btn-email {
-    background: var(--gold);
-    color: #0a0a0a;
-    border: none;
-    padding: 16px 28px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.25s ease;
-    white-space: nowrap;
-  }
-
-  .btn-email:hover { background: var(--gold-light); }
-
-  .privacy-note {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  /* RESULT SCREEN */
-  #result {
-    display: none;
-    min-height: 100vh;
-    padding: 60px 0;
-    animation: fadeUp 0.6s ease forwards;
-  }
-
-  .result-eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--gold-dim);
-    margin-bottom: 20px;
-  }
-
-  .result-loop-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(38px, 6vw, 58px);
-    font-weight: 300;
-    line-height: 1.1;
-    color: var(--gold-light);
-    margin-bottom: 8px;
-  }
-
-  .result-loop-name em {
-    font-style: italic;
-  }
-
-  .result-divider {
-    width: 60px;
-    height: 1px;
-    background: var(--gold-dim);
-    margin: 28px 0;
-  }
-
-  .result-core {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-style: italic;
-    line-height: 1.6;
-    color: var(--text);
-    margin-bottom: 32px;
-    padding: 24px;
-    border-left: 2px solid var(--gold);
-    background: rgba(201,169,110,0.04);
-  }
-
-  .result-body {
-    font-size: 15px;
-    line-height: 1.85;
-    color: var(--text-muted);
-    margin-bottom: 20px;
-  }
-
-  .result-body strong {
-    color: var(--text);
-    font-weight: 400;
-  }
-
-  .symptoms {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    padding: 28px;
-    margin: 32px 0;
-  }
-
-  .symptoms-title {
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--gold-dim);
-    margin-bottom: 20px;
-  }
-
-  .symptom {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 12px;
-    font-size: 14px;
-    color: var(--text-muted);
-    line-height: 1.5;
-  }
-
-  .symptom::before {
-    content: '—';
-    color: var(--gold-dim);
-    flex-shrink: 0;
-  }
-
-  .result-truth {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
-    line-height: 1.6;
-    color: var(--text);
-    margin: 32px 0;
-  }
-
-  .cta-block {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 40px;
-    margin-top: 48px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .cta-block::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  }
-
-  .cta-label {
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--gold-dim);
-    margin-bottom: 16px;
-  }
-
-  .cta-headline {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(26px, 4vw, 36px);
-    font-weight: 300;
-    line-height: 1.2;
-    color: var(--text);
-    margin-bottom: 16px;
-  }
-
-  .cta-desc {
-    font-size: 14px;
-    color: var(--text-muted);
-    line-height: 1.75;
-    margin-bottom: 32px;
-  }
-
-  .cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--gold);
-    color: #0a0a0a;
-    border: none;
-    padding: 18px 40px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-  }
-
-  .cta-btn:hover {
-    background: var(--gold-light);
-    transform: translateY(-1px);
-  }
-
-  .share-section {
-    margin-top: 48px;
-    padding-top: 32px;
-    border-top: 1px solid var(--border);
-  }
-
-  .share-label {
-    font-size: 12px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 16px;
-  }
-
-  .share-text {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    font-style: italic;
-    color: var(--text-muted);
-    line-height: 1.6;
-    margin-bottom: 20px;
-  }
-
-  .retake {
-    font-size: 13px;
-    color: var(--gold-dim);
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    background: none;
-    border: none;
-    font-family: 'DM Sans', sans-serif;
-    transition: color 0.2s ease;
-  }
-
-  .retake:hover { color: var(--gold); }
-
-  /* FOOTER */
-  .footer {
-    padding: 40px 0;
-    border-top: 1px solid var(--border);
-    margin-top: 80px;
-    text-align: center;
-    font-size: 12px;
-    color: var(--text-muted);
-    letter-spacing: 0.05em;
-  }
-
-  @media (max-width: 600px) {
-    .email-input-wrap { flex-direction: column; }
-    .email-input { border-right: 1px solid var(--border); border-bottom: none; }
-    .cta-block { padding: 28px 24px; }
-  }
+:root {
+  --bg: #0F0D0B;
+  --surface: #1a1714;
+  --surface2: #231f1b;
+  --gold: #D4AF7A;
+  --gold-light: #E2C18F;
+  --gold-dim: #8a7560;
+  --text: #F5F2ED;
+  --text-muted: #B8B2A8;
+  --border: rgba(212,175,122,0.2);
+  --nc: #e8c97a;
+  --ar: #82b5c8;
+  --hc: #c47a82;
+  --wt: #7ab87a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(196,168,130,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(196,168,130,0.06) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* SCREENS */
+.screen { display: none; min-height: 100vh; padding: 60px 0; }
+.screen.active { display: flex; flex-direction: column; justify-content: center; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.screen.active { animation: fadeUp 0.5s ease forwards; }
+
+/* BRAND */
+.brand {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 52px;
+}
+
+/* WELCOME */
+.welcome-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 20px;
+}
+
+.welcome-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(38px, 6vw, 62px);
+  font-weight: 300;
+  line-height: 1.12;
+  color: var(--text);
+  margin-bottom: 28px;
+}
+
+.welcome-title em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.welcome-sub {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--text-muted);
+  max-width: 500px;
+  margin-bottom: 48px;
+}
+
+.welcome-quote {
+  border-left: 1px solid var(--gold-dim);
+  padding: 18px 22px;
+  margin-bottom: 48px;
+  background: rgba(196,168,130,0.04);
+}
+
+.welcome-quote p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--gold-light);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--gold);
+  color: #1a1714;
+  border: none;
+  padding: 16px 36px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+.welcome-meta {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+/* PROGRESS */
+.progress-wrap { margin-bottom: 52px; }
+
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.progress-step {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.progress-pct {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--gold-dim);
+}
+
+.progress-track {
+  height: 3px;
+  background: rgba(196,168,130,0.2);
+  border-radius: 2px;
+}
+
+.progress-fill {
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold-dim), #D4AF7A);
+  border-radius: 2px;
+  transition: width 0.6s ease;
+  width: 0%;
+}
+
+/* QUESTION */
+.q-type {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 14px;
+}
+
+.q-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 300;
+  line-height: 1.25;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.q-sub {
+  font-size: 13px;
+  color: #B8B2A8;
+  font-style: italic;
+  margin-bottom: 36px;
+}
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 22px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.option:hover { border-color: #D4AF7A; background: rgba(212,175,122,0.05); }
+.option.selected { border-color: #D4AF7A; background: rgba(212,175,122,0.1); }
+
+.opt-letter {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--gold-dim);
+  min-width: 18px;
+  padding-top: 2px;
+  transition: color 0.2s;
+}
+
+.option.selected .opt-letter { color: var(--gold); }
+
+.opt-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+.option:hover .opt-text,
+.option.selected .opt-text { color: var(--text); }
+
+/* CONFIDENCE */
+.confidence-note {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 36px;
+  padding: 14px 18px;
+  background: rgba(196,168,130,0.04);
+  border-left: 1px solid var(--gold-dim);
+}
+
+/* EMAIL */
+.email-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+
+.email-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin-bottom: 36px;
+  line-height: 1.7;
+}
+
+.email-wrap {
+  display: flex;
+  max-width: 460px;
+  margin-bottom: 14px;
+}
+
+.email-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: none;
+  color: var(--text);
+  padding: 15px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.email-input:focus { border-color: var(--gold-dim); }
+.email-input::placeholder { color: var(--text-muted); }
+
+.btn-email {
+  background: var(--gold);
+  color: #1a1714;
+  border: none;
+  padding: 15px 24px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.btn-email:hover { background: var(--gold-light); }
+
+.privacy { font-size: 11px; color: var(--text-muted); }
+
+/* RESULT */
+.result-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 8px;
+}
+
+.result-based {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.result-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 6vw, 54px);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+}
+
+.result-name em { font-style: italic; }
+
+.divider { width: 50px; height: 1px; background: var(--gold-dim); margin: 24px 0; }
+
+/* SCORE BARS */
+.score-bars {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 28px;
+  margin: 28px 0;
+}
+
+.score-bars-title {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 24px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.bar-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  width: 110px;
+  flex-shrink: 0;
+}
+
+.bar-label.dominant { color: var(--gold); }
+
+.bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 6px;
+  border-radius: 3px;
+  transition: width 1s ease;
+  width: 0%;
+}
+
+.bar-pct {
+  font-size: 11px;
+  color: var(--text-muted);
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.bar-pct.dominant { color: var(--gold); font-weight: 500; }
+
+/* BLEND */
+.blend-msg {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text-muted);
+  padding: 16px 20px;
+  border-left: 2px solid var(--gold-dim);
+  background: rgba(196,168,130,0.04);
+  margin-bottom: 28px;
+  font-style: italic;
+}
+
+.blend-msg strong { color: var(--gold); font-style: normal; }
+
+/* RESULT CONTENT */
+.result-core {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 21px;
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--text);
+  padding: 22px;
+  border-left: 2px solid var(--gold);
+  background: rgba(196,168,130,0.04);
+  margin-bottom: 28px;
+}
+
+.result-mirror {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 24px;
+  margin-bottom: 28px;
+}
+
+.mirror-title {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 16px;
+}
+
+.mirror-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.mirror-item::before { content: '—'; color: var(--gold-dim); flex-shrink: 0; }
+
+.result-mechanism {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+
+.result-mechanism strong { color: var(--text); font-weight: 400; }
+
+.result-authority {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 40px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+  font-style: italic;
+}
+
+/* TRANSITION */
+.transition-block {
+  background: var(--surface2);
+  border: 1px solid var(--gold-dim);
+  padding: 32px;
+  margin: 40px 0;
+  text-align: center;
+}
+
+.transition-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+
+/* CTA */
+.cta-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-block::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.cta-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 14px;
+}
+
+.cta-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.cta-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.75;
+  margin-bottom: 28px;
+}
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--gold);
+  color: #1a1714;
+  border: none;
+  padding: 18px 36px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.cta-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+.share-section {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.share-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.retake {
+  font-size: 12px;
+  color: var(--gold-dim);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  transition: color 0.2s;
+}
+
+.retake:hover { color: var(--gold); }
+
+.footer {
+  padding: 36px 0;
+  border-top: 1px solid var(--border);
+  margin-top: 72px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 600px) {
+  .email-wrap { flex-direction: column; }
+  .email-input { border-right: 1px solid var(--border); border-bottom: none; }
+  .cta-block { padding: 24px 20px; }
+  .bar-label { width: 80px; font-size: 10px; }
+}
 </style>
 </head>
 <body>
 
-<!-- INTRO -->
-<div id="intro">
+<!-- WELCOME -->
+<div id="welcome" class="screen active">
   <div class="container">
     <div class="brand">The Emotional Loops™</div>
-    <div class="intro-eyebrow">A guide for what won't let go</div>
-    <h1 class="intro-title">Which Emotional<br><em>Loop</em> Are You<br>Stuck In?</h1>
-    <p class="intro-desc">
-      You've tried moving on. You've stayed busy, blocked them, told yourself it's over.<br><br>
-      And yet — something keeps returning.<br><br>
-      <strong>It's not about them. It's about something unfinished inside the experience itself.</strong>
-    </p>
-    <div class="mechanism">
+    <div class="welcome-label">60-Second Assessment</div>
+    <h1 class="welcome-title">Why can't you<br>move on from<br><em>this connection?</em></h1>
+    <p class="welcome-sub">This short assessment identifies the emotional loop your mind is still holding onto — and what needs to happen internally for it to finally close.</p>
+    <div class="welcome-quote">
       <p>"Your mind doesn't return to people.<br>It returns to unfinished emotional experiences."</p>
     </div>
-    <button class="btn-primary" onclick="startQuiz()">
-      Discover My Loop
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:36px;line-height:1.7;">Most people don't realize which loop they are in.<br>This assessment reveals it in under a minute.</p>
+    <button class="btn" onclick="startQuiz()">
+      Start My Assessment
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
         <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
     </button>
-    <p class="intro-meta">5 questions · 2 minutes · Free</p>
+    <p class="welcome-meta">6 questions · Free · Private</p>
   </div>
 </div>
 
 <!-- QUIZ -->
-<div id="quiz">
+<div id="quiz-screen" class="screen">
   <div class="container">
-    <div class="progress-bar-wrap">
-      <div class="progress-label">
-        <span id="progress-text">Question 1 of 5</span>
-        <span id="progress-pct">0%</span>
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="progress-step" id="progress-step">Question 1 of 6</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
     </div>
+    <div id="question-area"></div>
+  </div>
+</div>
 
-    <!-- Q1 -->
-    <div class="question-block active" id="q1">
-      <div class="q-number">Question 01</div>
-      <h2 class="q-text">When you think about them, what comes up first?</h2>
-      <p class="q-sub">There's no right or wrong answer. Choose what feels most true — right now.</p>
-      <div class="options">
-        <div class="option" onclick="selectOption(this, 1, 'A')">
-          <span class="option-letter">A</span>
-          <span class="option-text">I keep wondering what I did wrong — replaying everything, searching for the answer</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 1, 'B')">
-          <span class="option-letter">B</span>
-          <span class="option-text">I feel strangely empty, like something is missing but I can't explain it</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 1, 'C')">
-          <span class="option-letter">C</span>
-          <span class="option-text">I remember the good moments… then feel confused about what it all meant</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 1, 'D')">
-          <span class="option-letter">D</span>
-          <span class="option-text">Sometimes I wonder if what we had was ever real at all</span>
-        </div>
+<!-- CONFIDENCE -->
+<div id="confidence-screen" class="screen">
+  <div class="container">
+    <div class="brand">The Emotional Loops™</div>
+    <div class="q-type">Final Question</div>
+    <h2 class="q-text">How strongly does this connection still affect you today?</h2>
+    <div class="confidence-note">This helps make your result more precise.</div>
+    <div class="options">
+      <div class="option" onclick="selectConfidence(this, 'everyday')">
+        <span class="opt-letter">A</span>
+        <span class="opt-text">Almost every day — it's a constant presence</span>
+      </div>
+      <div class="option" onclick="selectConfidence(this, 'waves')">
+        <span class="opt-letter">B</span>
+        <span class="opt-text">In waves — it comes and goes unexpectedly</span>
+      </div>
+      <div class="option" onclick="selectConfidence(this, 'moments')">
+        <span class="opt-letter">C</span>
+        <span class="opt-text">Only in certain moments — but strongly when it does</span>
+      </div>
+      <div class="option" onclick="selectConfidence(this, 'more')">
+        <span class="opt-letter">D</span>
+        <span class="opt-text">More than I want to admit — even to myself</span>
       </div>
     </div>
-
-    <!-- Q2 -->
-    <div class="question-block" id="q2">
-      <div class="q-number">Question 02</div>
-      <h2 class="q-text">What does a typical day look like for you?</h2>
-      <p class="q-sub">Be honest — even if it's uncomfortable to admit.</p>
-      <div class="options">
-        <div class="option" onclick="selectOption(this, 2, 'A')">
-          <span class="option-letter">A</span>
-          <span class="option-text">I check their profile without meaning to — then feel worse after</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 2, 'B')">
-          <span class="option-letter">B</span>
-          <span class="option-text">I go through the day fine, then it hits me unexpectedly at night</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 2, 'C')">
-          <span class="option-letter">C</span>
-          <span class="option-text">I never know what mood I'll be in — I'm calm one moment, spiraling the next</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 2, 'D')">
-          <span class="option-letter">D</span>
-          <span class="option-text">I feel like I'm waiting — but I don't know what for anymore</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Q3 -->
-    <div class="question-block" id="q3">
-      <div class="q-number">Question 03</div>
-      <h2 class="q-text">When you imagine closure, what does it look like?</h2>
-      <p class="q-sub">What would finally make this feel finished?</p>
-      <div class="options">
-        <div class="option" onclick="selectOption(this, 3, 'A')">
-          <span class="option-letter">A</span>
-          <span class="option-text">Them explaining — finally — why it happened the way it did</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 3, 'B')">
-          <span class="option-letter">B</span>
-          <span class="option-text">Finally feeling nothing when I think of them. Just… quiet</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 3, 'C')">
-          <span class="option-letter">C</span>
-          <span class="option-text">Understanding why it was always hot and cold — what was real and what wasn't</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 3, 'D')">
-          <span class="option-letter">D</span>
-          <span class="option-text">Knowing if what we had was ever real in the first place</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Q4 -->
-    <div class="question-block" id="q4">
-      <div class="q-number">Question 04</div>
-      <h2 class="q-text">What do you tell yourself most often?</h2>
-      <p class="q-sub">The thought that comes back again and again.</p>
-      <div class="options">
-        <div class="option" onclick="selectOption(this, 4, 'A')">
-          <span class="option-letter">A</span>
-          <span class="option-text">"Maybe if I had done things differently, this wouldn't have happened"</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 4, 'B')">
-          <span class="option-letter">B</span>
-          <span class="option-text">"I should be over this by now. What's wrong with me?"</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 4, 'C')">
-          <span class="option-letter">C</span>
-          <span class="option-text">"I never knew where I stood. I still don't understand what we were"</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 4, 'D')">
-          <span class="option-letter">D</span>
-          <span class="option-text">"I almost had something real. I can still feel how close it was"</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Q5 -->
-    <div class="question-block" id="q5">
-      <div class="q-number">Question 05</div>
-      <h2 class="q-text">What keeps the loop alive inside you?</h2>
-      <p class="q-sub">What is the loop actually made of?</p>
-      <div class="options">
-        <div class="option" onclick="selectOption(this, 5, 'A')">
-          <span class="option-letter">A</span>
-          <span class="option-text">Unanswered questions that my mind keeps circling back to</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 5, 'B')">
-          <span class="option-letter">B</span>
-          <span class="option-text">The silence after it ended — like something stopped mid-sentence</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 5, 'C')">
-          <span class="option-letter">C</span>
-          <span class="option-text">The inconsistency I never understood — the push and pull I couldn't make sense of</span>
-        </div>
-        <div class="option" onclick="selectOption(this, 5, 'D')">
-          <span class="option-letter">D</span>
-          <span class="option-text">The feeling of almost — of something that was nearly real, but never fully</span>
-        </div>
-      </div>
-    </div>
-
   </div>
 </div>
 
 <!-- EMAIL -->
-<div id="email-screen">
+<div id="email-screen" class="screen">
   <div class="container">
     <div class="brand">The Emotional Loops™</div>
-    <h2 class="email-title">Your result is ready.</h2>
-    <p class="email-sub">
-      Enter your email to receive your personalized loop result — and the first step toward finally closing it.
-    </p>
-    <div class="email-input-wrap">
+    <h2 class="email-title">Your assessment<br>is complete.</h2>
+    <p class="email-sub">Your responses matched a specific Emotional Loop pattern.<br><br>Enter your email to reveal your personalized result — including what may be keeping this connection active in your mind and the first step to begin closing it.</p>
+    <p style="font-size:13px;color:var(--gold-dim);font-style:italic;margin-bottom:28px;">Most people are surprised by their result.</p>
+    <div class="email-wrap">
       <input type="email" class="email-input" id="email-input" placeholder="your@email.com" />
-      <button class="btn-email" onclick="showResult()">See My Result →</button>
+      <button class="btn-email" onclick="showResult()">Reveal My Emotional Loop →</button>
     </div>
-    <p class="privacy-note">No spam. Unsubscribe anytime. Your result is completely free.</p>
+    <p class="privacy">Private. No spam. Unsubscribe anytime.</p>
   </div>
 </div>
 
 <!-- RESULT -->
-<div id="result">
+<div id="result-screen" class="screen">
   <div class="container">
     <div class="brand">The Emotional Loops™</div>
-    <div class="result-eyebrow">Your Emotional Loop</div>
-    <div class="result-based" id="result-based" style="font-size:13px;letter-spacing:0.08em;color:#7a6340;margin-bottom:12px;"></div>
-    <h2 class="result-loop-name" id="result-name"></h2>
-    <div class="result-divider"></div>
+    <div class="result-eyebrow">Your Emotional Loop Profile</div>
+    <div class="result-based" id="result-based"></div>
+    <h2 class="result-name" id="result-name"></h2>
+    <div class="divider"></div>
+
+    <!-- SCORE BARS -->
+    <div class="score-bars">
+      <div class="score-bars-title">Your Loop Intensity Profile</div>
+      <p id="bars-note" style="font-size:12px;color:var(--text-muted);font-style:italic;margin-bottom:20px;"></p>
+      <div id="bars-container"></div>
+    </div>
+
+    <div class="blend-msg" id="blend-msg"></div>
     <div class="result-core" id="result-core"></div>
-    <div class="result-body" id="result-body"></div>
-    <div class="symptoms" id="result-symptoms"></div>
-    <div class="result-truth" id="result-truth"></div>
+
+    <div class="result-mirror" id="result-mirror"></div>
+
+    <div class="result-mechanism" id="result-mechanism"></div>
+
+    <div class="result-authority" id="result-authority"></div>
+
+    <!-- TRANSITION -->
+    <div class="transition-block">
+      <p class="transition-text">"Most people stay in this loop for months<br>without realizing what keeps it active."</p>
+      <a href="#" class="cta-btn" id="cta-main">
+        See How This Loop Can Close →
+      </a>
+    </div>
+
     <div class="cta-block">
       <div class="cta-label">The Next Step</div>
       <h3 class="cta-headline" id="cta-headline"></h3>
       <p class="cta-desc" id="cta-desc"></p>
+      <p style="font-size:13px;color:var(--text-muted);font-style:italic;margin-bottom:20px;">Most people try to solve this loop by thinking more about it.<br>That usually keeps it open longer.</p>
       <a href="#" class="cta-btn" id="cta-button">
-        Start Closing My Loop Now
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        Start Closing This Loop →
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
           <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
       </a>
     </div>
+
     <div class="share-section">
-      <div class="share-label">Know someone who needs this?</div>
-      <p class="share-text">"Your mind doesn't return to people.<br>It returns to unfinished emotional experiences."</p>
-      <button class="retake" onclick="retake()">← Take the quiz again</button>
+      <p class="share-quote">"Your mind doesn't return to people.<br>It returns to unfinished emotional experiences."</p>
+      <button class="retake" onclick="retake()">← Take the assessment again</button>
     </div>
   </div>
   <div class="footer">
-    <div class="container">
-      © 2026 The Emotional Loops™ · theemotionalloops.com · All rights reserved
-    </div>
+    <div class="container">© 2026 The Emotional Loops™ · theemotionalloops.com · All rights reserved</div>
   </div>
 </div>
 
 <script>
-const answers = {};
+// QUESTIONS
+const questions = [
+  {
+    type: 'Pattern Recognition',
+    text: 'Which experience feels closest to what happened between you?',
+    sub: 'Choose the one that feels most familiar — even if you\'re not completely sure.',
+    weight: 1,
+    options: [
+      { text: 'It ended without real explanation — I never understood why', loop: 'NC' },
+      { text: 'It never fully became a relationship — it stayed in between', loop: 'AR' },
+      { text: 'They kept switching between closeness and distance', loop: 'HC' },
+      { text: 'Part of me still feels like it\'s not completely over', loop: 'WT' }
+    ]
+  },
+  {
+    type: 'Closure Signal',
+    text: 'What makes moving on difficult right now?',
+    sub: 'Be honest — this shapes your result.',
+    weight: 2,
+    options: [
+      { text: 'I still don\'t understand what really happened between us', loop: 'NC' },
+      { text: 'It felt like something meaningful almost started — and then stopped', loop: 'AR' },
+      { text: 'The inconsistency keeps replaying in my mind', loop: 'HC' },
+      { text: 'I keep wondering if they\'ll return or reach out', loop: 'WT' }
+    ]
+  },
+  {
+    type: 'Emotional Persistence',
+    text: 'How often does this connection still come back to your mind?',
+    sub: 'Answer based on what actually happens — not what you think should happen.',
+    weight: 1,
+    options: [
+      { text: 'Almost every day — even when I try to focus on other things', loop: 'NC' },
+      { text: 'It comes back in waves depending on what reminds me of them', loop: 'WT' },
+      { text: 'Only in certain moments, but it still affects me strongly', loop: 'HC' },
+      { text: 'More often than I expected after everything ended', loop: 'AR' }
+    ]
+  },
+  {
+    type: 'Cognitive Looping',
+    text: 'What usually happens when you try to let go of this connection?',
+    sub: 'Choose what feels most true — even if it surprises you.',
+    weight: 1,
+    options: [
+      { text: 'My mind keeps replaying conversations trying to understand what happened', loop: 'NC' },
+      { text: 'I find myself imagining what could still happen between us', loop: 'WT' },
+      { text: 'I feel confused about what was real and what wasn\'t', loop: 'HC' },
+      { text: 'It still feels like something important never fully finished', loop: 'AR' }
+    ]
+  },
+  {
+    type: 'Identity Attachment',
+    text: 'When you imagine fully moving on from this connection, what feels hardest to accept?',
+    sub: 'Choose the answer that feels emotionally closest — not logically correct.',
+    weight: 2,
+    options: [
+      { text: 'Not knowing what really happened between us', loop: 'NC' },
+      { text: 'Letting go of the possibility that something could still change', loop: 'AR' },
+      { text: 'Accepting that the connection was inconsistent from the beginning', loop: 'HC' },
+      { text: 'Understanding what this connection actually meant to me', loop: 'WT' }
+    ]
+  },
+  {
+    type: 'Loop Depth',
+    text: 'When this connection comes to mind, what feeling is still there underneath everything else?',
+    sub: 'Choose what feels most accurate — even if it\'s hard to explain.',
+    weight: 1,
+    options: [
+      { text: 'A need to finally understand what really happened', loop: 'NC' },
+      { text: 'A quiet grief for something that almost existed', loop: 'AR' },
+      { text: 'Confusion mixed with longing for the version of them I experienced', loop: 'HC' },
+      { text: 'A sense that something is still unresolved between us', loop: 'WT' }
+    ]
+  }
+];
 
+// RESULTS
 const results = {
-  A: {
+  NC: {
     name: 'The No-Closure Loop',
-    btnLabel: 'Start Closing My No-Closure Loop Now',
-    core: "You're not stuck on the person. You're stuck on the unanswered questions — the ones something inside you refuses to let go of until they finally make sense.",
-    body: `Your mind is doing exactly what it was designed to do: <strong>searching for the missing piece.</strong><br><br>When a relationship ends without explanation — without a final conversation that made things clear — something inside you doesn't register it as "over." It stays <strong>open.</strong> And open things keep demanding attention.<br><br>So you replay. You analyze. You revisit conversations looking for the moment you missed. Not because you're obsessive — because something inside you is still trying to <strong>find the answer that would finally let it rest.</strong>`,
-    symptoms: [
+    color: '#e8c97a',
+    core: "You're not stuck on the person. You're stuck on the unanswered questions — the ones something inside you refuses to release until they finally make sense.",
+    personalLine: "Your answers showed a strong need to understand what really happened.",
+    mirror: [
       "You replay conversations, searching for the moment everything changed",
-      "You check their profile hoping for a clue — something that explains it",
-      "You've written messages you never sent, trying to say what went unsaid",
-      "You feel like if you just understood why, you could finally move on",
-      "The not-knowing feels worse than the ending itself"
+      "You've constructed different versions of what happened, trying to find the explanation",
+      "You've written messages you never sent — trying to say what went unsaid",
+      "The not-knowing feels worse than the ending itself",
+      "You feel like if you just understood why, something inside you would finally settle"
     ],
-    truth: "Here's what no one tells you: the answer you're looking for won't come from them. It never does. Closure isn't information — it's something that happens inside you. And it can happen with or without their explanation.",
+    mechanism: `When a relationship ends without explanation, something inside doesn't register it as "over." It stays <strong>open</strong>. And open things keep demanding attention.<br><br>Your mind isn't obsessing — it's doing exactly what it was built to do: <strong>searching for the missing piece that would finally let it rest.</strong> The problem is, that piece won't come from them.<br><br><strong>Closure isn't information. It's a process that happens inside you.</strong>`,
+    authority: "This pattern is called the No-Closure Loop. It forms when an emotional experience ends externally — but remains unresolved internally.",
     ctaHeadline: "You don't need their explanation to close this loop.",
-    ctaDesc: "The 21-Day Emotional Loop Reset™ is designed specifically for what you're experiencing: the internal search that won't stop. It helps you find the completion you've been looking for — from the inside out."
+    ctaDesc: "The 21-Day Emotional Loop Reset™ is built specifically for this type of unresolved connection pattern — helping you find the completion your mind has been looking for, from the inside out."
   },
-  B: {
-    name: 'The Waiting Loop',
-    btnLabel: 'Start Closing My Waiting Loop Now',
-    core: "On the surface, you've moved on. But something quiet inside is still waiting — not for them, but for the moment it finally stops hurting.",
-    body: `You've done everything right. You stayed busy. You gave it time. You told yourself it was over.<br><br>And then — on a random Tuesday, alone at night — something small brings it all back. A song. A smell. A silence that feels familiar.<br><br>This isn't weakness. This is what happens when an emotional experience <strong>never gets to finish.</strong> Something inside you has been holding the moment open — waiting for it to feel complete.<br><br><strong>Time alone never creates that feeling.</strong> Only completion does.`,
-    symptoms: [
-      "You feel fine most of the time — until you suddenly don't",
-      "The pain returns without warning, often triggered by small things",
-      "You've told yourself you're over it, but something doesn't quite believe it",
-      "You feel a quiet emptiness that's hard to explain to others",
-      "You're waiting for the day it just… stops"
+  AR: {
+    name: 'The Almost Loop',
+    color: '#82b5c8',
+    core: "It never fully started. It never fully ended. And the grief of something that was almost real — but never named, never confirmed — is one of the hardest loops to close.",
+    personalLine: "Your answers showed a deep grief for something that was never allowed to fully exist.",
+    mirror: [
+      "You feel like you can't justify the pain — 'it wasn't even a real relationship'",
+      "You replay the almost moments, wondering what would have happened if",
+      "The ambiguity haunts you more than a clean ending would have",
+      "Part of you is still waiting for it to become what it almost was",
+      "You find yourself checking if they're still thinking about you too"
     ],
-    truth: "The loop isn't waiting for more time to pass. It's waiting for something inside the experience to be acknowledged — something that was felt but never finished. That's the work. And it's shorter than you think.",
-    ctaHeadline: "The quiet waiting has a name. And it has an end.",
-    ctaDesc: "The 21-Day Emotional Loop Reset™ was built for people who seem fine on the outside but carry something unfinished inside. It guides you to the point where the waiting finally has somewhere to go."
+    mechanism: `There's a specific grief that comes from <em>almost</em>. Not the grief of losing something you had — but the grief of losing something you <strong>nearly had</strong>. Something that felt real enough to matter, but never became real enough to mourn properly.<br><br>This is the cruelty of the Almost Loop: <strong>it leaves you without permission to feel the full weight of what you lost.</strong><br><br><strong>Your mind doesn't distinguish between defined and undefined connections. It only knows what was felt.</strong>`,
+    authority: "This pattern is called the Almost Loop. It forms when a connection feels significant internally — but was never defined externally.",
+    ctaHeadline: "Your 'almost' deserves a real ending.",
+    ctaDesc: "The 21-Day Emotional Loop Reset™ is built specifically for this type of unresolved connection pattern — helping you complete the grief that never had permission to exist, so the connection can finally release."
   },
-  C: {
+  HC: {
     name: 'The Hot-Cold Loop',
-    btnLabel: 'Start Closing My Hot-Cold Loop Now',
+    color: '#c47a82',
     core: "You're not confused about them anymore. You're confused about what felt like love — and why part of you learned to crave the uncertainty itself.",
-    body: `The hot-and-cold pattern does something specific: it <strong>changes how you experience connection.</strong><br><br>When someone is consistently inconsistent — warm then distant, close then unavailable — part of you learns to associate <strong>love with uncertainty.</strong> The not-knowing becomes part of the feeling. The tension becomes part of the attachment.<br><br>So even after they're gone, you don't just miss them. You miss the <strong>intensity</strong> — the highs that felt extraordinary, the lows that somehow confirmed you cared.<br><br>This isn't about them anymore. <strong>This is about a pattern you learned — and any pattern that was learned can be changed.</strong>`,
-    symptoms: [
+    personalLine: "Your answers showed a pattern of confusion between intensity and genuine connection.",
+    mirror: [
       "Healthy and consistent relationships somehow feel 'boring' or less real",
       "You're drawn to people who give mixed signals — even when you don't want to be",
       "The connection felt more alive during the uncertainty than during the calm",
       "You still feel pulled back even though you know it wasn't good for you",
-      "Part of you wonders if you're capable of loving someone stable"
+      "Part of you wonders if you're capable of loving someone who stays"
     ],
-    truth: "You are not broken. You were shown a pattern — that intensity equals love. That's not a character flaw. It's something you learned inside this experience. And what was learned can be changed.",
+    mechanism: `The hot-and-cold pattern does something specific: it <strong>changes how you experience connection itself</strong>. When someone is consistently inconsistent — warm then distant, close then unavailable — part of you learns to associate love with uncertainty.<br><br>So even after they're gone, you don't just miss them. You miss the <strong>intensity</strong> — the highs that felt extraordinary, the lows that somehow confirmed you cared.<br><br><strong>Any pattern that was learned can be changed.</strong>`,
+    authority: "This pattern is called the Hot-Cold Loop. It forms when intermittent reinforcement changes how you experience emotional connection.",
     ctaHeadline: "What felt like love was actually uncertainty.",
-    ctaDesc: "The 21-Day Emotional Loop Reset™ includes specific work on the Hot-Cold Loop — helping you change the pattern so that calm, consistent love can finally feel real and safe."
+    ctaDesc: "The 21-Day Emotional Loop Reset™ is built specifically for this type of unresolved connection pattern — helping you change the internal pattern so that calm, consistent connection can finally feel real and safe."
   },
-  D: {
-    name: 'The Almost Loop',
-    btnLabel: 'Start Closing My Almost Loop Now',
-    core: "It never fully started. It never fully ended. And the ambiguity of something that was almost real — but never named, never confirmed — is one of the hardest loops to close.",
-    body: `There's a specific grief that comes from almost.<br><br>Not the grief of losing something you had — but the grief of losing something you <strong>nearly had.</strong> Something that felt real enough to matter, but never became real enough to mourn properly.<br><br>How do you grieve something that was never officially yours? How do you get closure on something that was never officially defined?<br><br>This is what makes the Almost Loop so hard: <strong>it leaves you without permission to feel the full weight of what you lost.</strong> So it stays — unnamed, unfinished — long after everything else has moved on.`,
-    symptoms: [
-      "You feel like you can't justify the pain — 'it wasn't even a real relationship'",
-      "You replay the 'almost' moments, wondering what would have happened if",
-      "The ambiguity haunts you more than a clean ending would have",
-      "You find yourself checking if they're still thinking about you too",
-      "Part of you is still waiting for it to become what it almost was"
+  WT: {
+    name: 'The Waiting Loop',
+    color: '#7ab87a',
+    core: "On the surface, you've moved on. But something quiet inside is still waiting — not for them, but for the moment it finally stops hurting.",
+    personalLine: "Your answers showed something still open — quietly held, still waiting for permission to close.",
+    mirror: [
+      "You feel fine most of the time — until you suddenly, unexpectedly don't",
+      "The pain returns without warning, triggered by small and ordinary things",
+      "You've told yourself you're over it, but something doesn't quite believe it",
+      "You feel a quiet emptiness that's hard to explain to the people around you",
+      "You're waiting for the day it just… stops on its own"
     ],
-    truth: "The pain of almost is real. You don't need it to have been 'official' for the loss to matter. Something inside you doesn't distinguish between defined and undefined connections — it only knows what was felt. And what was felt, but never finished, stays open.",
-    ctaHeadline: "Your 'almost' deserves a real ending.",
-    ctaDesc: "The 21-Day Emotional Loop Reset™ includes dedicated work for the Almost Loop — helping you complete what never had permission to be grieved, so the connection can finally release."
+    mechanism: `You've done everything right. You stayed busy. You gave it time. You told yourself it was over.<br><br>And then — on a random Tuesday, alone at night — something small brings it all back.<br><br>This isn't weakness. This is what happens when an emotional experience <strong>never gets to finish</strong>. Something inside has been holding the moment open — waiting for a signal that it's safe to finally let go.<br><br><strong>Time alone never sends that signal. Only completion does.</strong>`,
+    authority: "This pattern is called the Waiting Loop. It forms when an emotional experience ends externally but remains unacknowledged internally.",
+    ctaHeadline: "The quiet waiting has a name. And it has an end.",
+    ctaDesc: "The 21-Day Emotional Loop Reset™ is built specifically for this type of unresolved connection pattern — guiding you to the point where the waiting finally has somewhere to go."
   }
 };
 
-function startQuiz() {
-  document.getElementById('intro').style.display = 'none';
-  document.getElementById('quiz').style.display = 'block';
-  updateProgress(1);
+const loopOrder = ['NC', 'AR', 'HC', 'WT'];
+const loopLabels = { NC: 'No-Closure', AR: 'Almost', HC: 'Hot-Cold', WT: 'Waiting' };
+const loopColors = { NC: '#e8c97a', AR: '#82b5c8', HC: '#c47a82', WT: '#7ab87a' };
+
+let scores = { NC: 0, AR: 0, HC: 0, WT: 0 };
+let currentQ = 0;
+let confidence = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const el = document.getElementById(id);
+  el.style.display = 'flex';
+  setTimeout(() => el.classList.add('active'), 10);
+  window.scrollTo(0, 0);
 }
 
-function selectOption(el, qNum, answer) {
-  // Remove selected from siblings
+function startQuiz() {
+  scores = { NC: 0, AR: 0, HC: 0, WT: 0 };
+  currentQ = 0;
+  renderQuestion();
+  showScreen('quiz-screen');
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const pct = Math.round((currentQ / questions.length) * 100);
+  document.getElementById('progress-step').textContent = `Question ${currentQ + 1} of ${questions.length}`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const html = `
+    <div class="q-type">${q.type}</div>
+    <h2 class="q-text">${q.text}</h2>
+    <p class="q-sub">${q.sub}</p>
+    <div class="options">
+      ${q.options.map((o, i) => `
+        <div class="option" onclick="selectAnswer(this, '${o.loop}', ${q.weight})">
+          <span class="opt-letter">${String.fromCharCode(65 + i)}</span>
+          <span class="opt-text">${o.text}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('question-area').innerHTML = html;
+}
+
+function selectAnswer(el, loop, weight) {
   el.parentNode.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
   el.classList.add('selected');
-  answers[qNum] = answer;
+  scores[loop] += weight;
 
   setTimeout(() => {
-    if (qNum < 5) {
-      document.getElementById('q' + qNum).classList.remove('active');
-      document.getElementById('q' + (qNum + 1)).classList.add('active');
-      updateProgress(qNum + 1);
+    currentQ++;
+    if (currentQ < questions.length) {
+      renderQuestion();
     } else {
-      // Show email screen
-      document.getElementById('quiz').style.display = 'none';
-      document.getElementById('email-screen').style.display = 'block';
+      showScreen('confidence-screen');
     }
-  }, 400);
+  }, 380);
 }
 
-function updateProgress(q) {
-  const pct = Math.round(((q - 1) / 5) * 100);
-  document.getElementById('progress-fill').style.width = pct + '%';
-  document.getElementById('progress-text').textContent = 'Question ' + q + ' of 5';
-  document.getElementById('progress-pct').textContent = pct + '%';
+function selectConfidence(el, val) {
+  el.parentNode.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  confidence = val;
+  setTimeout(() => showScreen('email-screen'), 380);
+}
+
+function getWinner() {
+  return loopOrder.reduce((a, b) => scores[a] >= scores[b] ? a : b);
+}
+
+function getBlendMsg(winner) {
+  const sorted = loopOrder.slice().sort((a, b) => scores[b] - scores[a]);
+  const second = sorted[1];
+  const maxScore = scores[winner];
+  const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
+  const pct = Math.round((maxScore / totalScore) * 100);
+
+  if (pct >= 60) {
+    const loopShortName = results[winner].name.replace('The ', '');
+    return `Your responses aligned most strongly with the <strong>${loopShortName}</strong> pattern. This level of consistency usually means the loop has been active for longer than expected. It also means your mind has been trying to resolve something important — not just remember someone.`;
+  } else if (scores[second] > 0) {
+    return `Your dominant loop is the <strong>${results[winner].name}</strong>, with significant elements of the <strong>${results[second].name}</strong>. This blend is common — emotional loops rarely exist in isolation.`;
+  }
+  return `Your pattern points primarily to the <strong>${results[winner].name}</strong>.`;
 }
 
 function showResult() {
@@ -916,61 +987,75 @@ function showResult() {
     return;
   }
 
-  // Calculate result
-  const counts = { A: 0, B: 0, C: 0, D: 0 };
-  Object.values(answers).forEach(a => counts[a]++);
-  const winner = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+  const winner = getWinner();
   const r = results[winner];
+  const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
 
   // Send to MailerLite
-  const MAILERLITE_API_KEY = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI0IiwianRpIjoiMGZiN2Q0ZGNlZmMwNzk4MWZlMDgxYjFkM2Y2NGNhNGJhNjU5NDI1MGVhMThhMzM0ZDIzNWMxNDY1OGI4NGUxMzI1NDExZDUxZjk1Mjc4MzQiLCJpYXQiOjE3NzY3MDcyMDYuNzkyNTg0LCJuYmYiOjE3NzY3MDcyMDYuNzkyNTg4LCJleHAiOjQ5MzIzODA4MDYuNzg0NjMxLCJzdWIiOiIyMjk5ODA3Iiwic2NvcGVzIjpbXX0.pJ8PFSdtwykeBq30md74sr4eW7z62KGrU87CxJZpSdSA-bE1x0CRp_nKleSG3hFWgmd7Au2O7cRKu4-RYBhwRU0C0fZgmxrV489WYhW0e-waldMAA8DmuhiEl7mfeHK7phyf8AoC9xi9KZW97Sff8frt-4aHtL30IbyKDNvAmNP7SbhhzhizeHBdwdT-sHfhccJRlFeJ5oFS09R3ZWHK0UtFmXrLUhel1lkbK0m3Fwo0UdYZAXQNCiaxy_qMoV-VAduwuiVF9eUlZhqwaOkltfLdNjEOMKAH3eNxn1412vKbu6HV1yHzUWmLMrWIMLldkoOK4v2PUCO2vez6NTEjrDnx4MnSa_WrON5O81Ey0o-YzyS7lhXP_3VN8tVhz8nzoXgwc65BiRzSVItm-QK_Ih1msmVszIwkxg34d9tTbLc2qYdT-7jDQkg0AKV9xT0wOZ_TPE7rGYYrWd87PgVGBVq9DYu0n2Z9kc22UQnegZXXZbr1dZ1HqkJfkFtiTmGH3qH1BqbSEufamgM_7X5QfFqbwczqJxxpvIDFSfO6JRn67CAPMH21fg-g8hU2kVe59DTH4Ejywk6bUi4aHCa_EKATVDh3TLFwsvszzofD0nnx-tV-FH0P-EtP8TC-hxl6xZrc91XltpnBfzzQ7lnKhs-OeoLrAxMv4jKT5H1FvNc';
-  const GROUP_ID = '185282329720128673';
-
+  const ML_KEY = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI0IiwianRpIjoiMGZiN2Q0ZGNlZmMwNzk4MWZlMDgxYjFkM2Y2NGNhNGJhNjU5NDI1MGVhMThhMzM0ZDIzNWMxNDY1OGI4NGUxMzI1NDExZDUxZjk1Mjc4MzQiLCJpYXQiOjE3NzY3MDcyMDYuNzkyNTg0LCJuYmYiOjE3NzY3MDcyMDYuNzkyNTg4LCJleHAiOjQ5MzIzODA4MDYuNzg0NjMxLCJzdWIiOiIyMjk5ODA3Iiwic2NvcGVzIjpbXX0.pJ8PFSdtwykeBq30md74sr4eW7z62KGrU87CxJZpSdSA-bE1x0CRp_nKleSG3hFWgmd7Au2O7cRKu4-RYBhwRU0C0fZgmxrV489WYhW0e-waldMAA8DmuhiEl7mfeHK7phyf8AoC9xi9KZW97Sff8frt-4aHtL30IbyKDNvAmNP7SbhhzhizeHBdwdT-sHfhccJRlFeJ5oFS09R3ZWHK0UtFmXrLUhel1lkbK0m3Fwo0UdYZAXQNCiaxy_qMoV-VAduwuiVF9eUlZhqwaOkltfLdNjEOMKAH3eNxn1412vKbu6HV1yHzUWmLMrWIMLldkoOK4v2PUCO2vez6NTEjrDnx4MnSa_WrON5O81Ey0o-YzyS7lhXP_3VN8tVhz8nzoXgwc65BiRzSVItm-QK_Ih1msmVszIwkxg34d9tTbLc2qYdT-7jDQkg0AKV9xT0wOZ_TPE7rGYYrWd87PgVGBVq9DYu0n2Z9kc22UQnegZXXZbr1dZ1HqkJfkFtiTmGH3qH1BqbSEufamgM_7X5QfFqbwczqJxxpvIDFSfO6JRn67CAPMH21fg-g8hU2kVe59DTH4Ejywk6bUi4aHCa_EKATVDh3TLFwsvszzofD0nnx-tV-FH0P-EtP8TC-hxl6xZrc91XltpnBfzzQ7lnKhs-OeoLrAxMv4jKT5H1FvNc';
   fetch('https://connect.mailerlite.com/api/subscribers', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + MAILERLITE_API_KEY
-    },
-    body: JSON.stringify({
-      email: email,
-      groups: [GROUP_ID],
-      fields: {
-        loop_type: r.name
-      }
-    })
-  }).catch(err => console.log('MailerLite error:', err));
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + ML_KEY },
+    body: JSON.stringify({ email, groups: ['185282329720128673'], fields: { loop_type: r.name, confidence: confidence } })
+  }).catch(() => {});
 
-  // Populate result
-  document.getElementById('result-based').textContent = 'Based on your answers, you are primarily in:';
+  // Populate
+  document.getElementById('result-based').textContent = 'Based on your assessment, your primary loop is:';
   document.getElementById('result-name').innerHTML = '<em>' + r.name + '</em>';
-  document.getElementById('result-core').textContent = r.core;
-  document.getElementById('result-body').innerHTML = r.body;
-  document.getElementById('cta-button').childNodes[0].textContent = r.btnLabel + ' ';
-
-  const symptomsHTML = `
-    <div class="symptoms-title">What this loop looks like in your daily life</div>
-    ${r.symptoms.map(s => `<div class="symptom">${s}</div>`).join('')}
-  `;
-  document.getElementById('result-symptoms').innerHTML = symptomsHTML;
-  document.getElementById('result-truth').textContent = r.truth;
+  document.getElementById('blend-msg').innerHTML = getBlendMsg(winner);
+  document.getElementById('result-core').innerHTML = r.core + `<br><br><span style="font-size:15px;font-style:normal;color:var(--gold);font-family:'DM Sans',sans-serif;font-weight:400;">${r.personalLine}</span>`;
+  document.getElementById('result-mechanism').innerHTML = r.mechanism;
+  document.getElementById('result-authority').textContent = r.authority;
   document.getElementById('cta-headline').textContent = r.ctaHeadline;
   document.getElementById('cta-desc').textContent = r.ctaDesc;
 
-  document.getElementById('email-screen').style.display = 'none';
-  document.getElementById('result').style.display = 'block';
-  window.scrollTo(0, 0);
+  // Personalize CTA buttons
+  document.getElementById('cta-button').querySelector('svg') 
+    ? document.getElementById('cta-button').firstChild.textContent = `Start Closing ${r.name} `
+    : document.getElementById('cta-button').textContent = `Start Closing ${r.name} →`;
+  document.getElementById('cta-main').textContent = `See How ${r.name} Can Close →`;
+
+  // Bars note
+  document.getElementById('bars-note').textContent = 'Your responses matched this pattern with high consistency.';
+
+  // Mirror
+  document.getElementById('result-mirror').innerHTML = `
+    <div class="mirror-title">What this loop looks like in your daily life</div>
+    ${r.mirror.map(m => `<div class="mirror-item">${m}</div>`).join('')}
+  `;
+
+  // Score bars
+  const barsHTML = loopOrder.map(key => {
+    const pct = totalScore > 0 ? Math.round((scores[key] / totalScore) * 100) : 0;
+    const isDominant = key === winner;
+    return `
+      <div class="bar-row">
+        <div class="bar-label ${isDominant ? 'dominant' : ''}">${loopLabels[key]}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:0%;background:${loopColors[key]}" data-pct="${pct}"></div>
+        </div>
+        <div class="bar-pct ${isDominant ? 'dominant' : ''}">${pct}%</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('bars-container').innerHTML = barsHTML;
+
+  showScreen('result-screen');
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.pct + '%';
+    });
+  }, 300);
 }
 
 function retake() {
-  Object.keys(answers).forEach(k => delete answers[k]);
-  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
-  document.querySelectorAll('.question-block').forEach(q => q.classList.remove('active'));
-  document.getElementById('q1').classList.add('active');
-  document.getElementById('result').style.display = 'none';
+  scores = { NC: 0, AR: 0, HC: 0, WT: 0 };
+  currentQ = 0;
+  confidence = null;
   document.getElementById('email-input').value = '';
-  document.getElementById('intro').style.display = 'flex';
-  window.scrollTo(0, 0);
+  showScreen('welcome');
 }
 </script>
 </body>
